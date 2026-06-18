@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>GM Empréstimos · Sistema Financeiro</title>
+    <!-- Fonte e ícones -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f4f6fa;
+            font-family: 'Inter', -apple-system, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* container que simula um smartphone */
+        .phone-mock {
+            max-width: 420px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 42px;
+            box-shadow: 0 25px 50px -10px rgba(0, 20, 30, 0.25);
+            overflow: hidden;
+            padding: 20px 18px 12px;
+            border: 1px solid rgba(212, 175, 55, 0.15);
+            transition: all 0.2s;
+        }
+
+        /* cabeçalho estilo banco */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e8edf4;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand i {
+            font-size: 26px;
+            color: #1e3a2f;
+            background: #d4af37;
+            padding: 8px;
+            border-radius: 16px;
+            box-shadow: 0 4px 8px rgba(212, 175, 55, 0.2);
+        }
+
+        .brand h1 {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            color: #0f2b1f;
+        }
+
+        .brand span {
+            color: #d4af37;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            color: #2b4d3a;
+        }
+
+        .header-actions i {
+            font-size: 20px;
+            opacity: 0.8;
+        }
+
+        /* cards de saldo e métricas */
+        .balance-card {
+            background: linear-gradient(145deg, #0f2b1f, #1a3f2e);
+            border-radius: 28px;
+            padding: 20px 18px;
+            color: white;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(15, 43, 31, 0.3);
+        }
+
+        .balance-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .balance-label {
+            font-size: 13px;
+            font-weight: 500;
+            opacity: 0.8;
+            letter-spacing: 0.3px;
+        }
+
+        .balance-amount {
+            font-size: 30px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin: 6px 0 4px;
+        }
+
+        .balance-sub {
+            font-size: 13px;
+            opacity: 0.7;
+        }
+
+        .badge-gold {
+            background: #d4af37;
+            color: #0f2b1f;
+            padding: 4px 14px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        /* grade de métricas */
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .metric-card {
+            background: #f8fafc;
+            border-radius: 18px;
+            padding: 12px 6px;
+            text-align: center;
+            border: 1px solid #e6edf4;
+        }
+
+        .metric-card .value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0f2b1f;
+        }
+
+        .metric-card .label {
+            font-size: 10px;
+            font-weight: 600;
+            color: #5a6f7e;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-top: 3px;
+        }
+
+        .metric-card .trend-up { color: #1e7a4a; }
+        .metric-card .trend-down { color: #b33b3b; }
+
+        /* navegação por abas */
+        .tab-nav {
+            display: flex;
+            gap: 6px;
+            background: #f0f3f8;
+            border-radius: 40px;
+            padding: 4px;
+            margin: 18px 0 16px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 10px 0;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 13px;
+            color: #3d5668;
+            transition: all 0.15s;
+            cursor: default;
+        }
+
+        .tab-btn.active {
+            background: #ffffff;
+            color: #0f2b1f;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        /* conteúdo das abas (simulação) */
+        .tab-content {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f2b1f;
+            margin: 16px 0 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .section-title i {
+            color: #d4af37;
+        }
+
+        .client-item, .loan-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fafcff;
+            padding: 14px 12px;
+            border-radius: 18px;
+            margin-bottom: 8px;
+            border: 1px solid #eef3f9;
+        }
+
+        .client-info, .loan-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .client-name, .loan-name {
+            font-weight: 600;
+            color: #122b1e;
+        }
+
+        .client-detail, .loan-detail {
+            font-size: 12px;
+            color: #5a6f7e;
+        }
+
+        .client-status, .loan-status {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 3px 12px;
+            border-radius: 30px;
+        }
+
+        .status-pago { background: #d4edda; color: #0f5c3a; }
+        .status-atraso { background: #f8d7da; color: #a12b2b; }
+        .status-pendente { background: #fff3cd; color: #8a6d1b; }
+
+        .btn-gold {
+            background: #d4af37;
+            border: none;
+            padding: 12px 0;
+            border-radius: 60px;
+            font-weight: 700;
+            color: #0f2b1f;
+            font-size: 14px;
+            width: 100%;
+            margin: 6px 0 10px;
+            box-shadow: 0 6px 12px rgba(212, 175, 55, 0.25);
+            transition: 0.1s;
+            cursor: default;
+        }
+
+        .btn-outline-dark {
+            background: transparent;
+            border: 1.5px solid #1e3a2f;
+            color: #1e3a2f;
+            padding: 10px 0;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 13px;
+            width: 100%;
+            margin: 4px 0;
+            cursor: default;
+        }
+
+        .simulator-box {
+            background: #f1f6fb;
+            padding: 16px;
+            border-radius: 24px;
+            margin: 14px 0;
+        }
+
+        .sim-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            padding: 6px 0;
+            border-bottom: 1px dashed #d6e0e9;
+        }
+
+        .sim-row:last-child { border-bottom: none; }
+
+        .text-gold { color: #d4af37; font-weight: 700; }
+
+        .footer-tab {
+            display: flex;
+            justify-content: space-around;
+            background: white;
+            padding: 10px 0 4px;
+            border-top: 1px solid #e6edf4;
+            margin-top: 16px;
+        }
+
+        .footer-tab i {
+            font-size: 22px;
+            color: #688195;
+        }
+
+        .footer-tab .active-icon {
+            color: #d4af37;
+            text-shadow: 0 0 6px rgba(212, 175, 55, 0.3);
+        }
+
+        .footer-tab span {
+            font-size: 10px;
+            font-weight: 600;
+            color: #4b6377;
+        }
+
+        .footer-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        /* responsivo */
+        @media (max-width: 480px) {
+            .phone-mock { padding: 16px 12px; }
+            .balance-amount { font-size: 26px; }
+            .metric-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        }
+
+        /* listas com scroll */
+        .scroll-list {
+            max-height: 200px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .scroll-list::-webkit-scrollbar { width: 3px; }
+        .scroll-list::-webkit-scrollbar-thumb { background: #d4af37; border-radius: 20px; }
+
+        /* pequenos badges */
+        .badge-sm {
+            background: #d4af37;
+            color: #0f2b1f;
+            font-size: 10px;
+            padding: 0 10px;
+            border-radius: 30px;
+            font-weight: 700;
+        }
+
+        .flex { display: flex; align-items: center; gap: 6px; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .mt-1 { margin-top: 8px; }
+        .mb-1 { margin-bottom: 8px; }
+        .w-100 { width: 100%; }
+    </style>
+</head>
+<body>
+    <div class="phone-mock">
+
+        <!-- cabeçalho -->
+        <div class="app-header">
+            <div class="brand">
+                <i class="fas fa-hand-holding-usd"></i>
+                <h1>GM<span>Empréstimos</span></h1>
+            </div>
+            <div class="header-actions">
+                <i class="fas fa-search"></i>
+                <i class="fas fa-bell"></i>
+                <i class="fas fa-user-circle"></i>
+            </div>
+        </div>
+
+        <!-- card de saldo principal -->
+        <div class="balance-card">
+            <div class="balance-row">
+                <span class="balance-label"><i class="fas fa-wallet"></i> Saldo disponível</span>
+                <span class="badge-gold"><i class="fas fa-arrow-up"></i> +2.3%</span>
+            </div>
+            <div class="balance-amount">R$ 24.580,00</div>
+            <div class="balance-row">
+                <span class="balance-sub">Recebido hoje: R$ 1.240,00</span>
+                <span class="balance-sub"><i class="fas fa-clock"></i> atualizado</span>
+            </div>
+        </div>
+
+        <!-- métricas rápidas 4 itens (linha dupla) -->
+        <div class="metric-grid">
+            <div class="metric-card"><div class="value">R$ 42.300</div><div class="label">Total emprestado</div></div>
+            <div class="metric-card"><div class="value">R$ 18.920</div><div class="label">Em aberto</div></div>
+            <div class="metric-card"><div class="value">R$ 6.750</div><div class="label">Juros</div></div>
+            <div class="metric-card"><div class="value">R$ 28.140</div><div class="label">Recebido</div></div>
+            <div class="metric-card"><div class="value">18</div><div class="label">Clientes ativos</div></div>
+            <div class="metric-card"><div class="value">3</div><div class="label">Inadimplentes</div></div>
+        </div>
+
+        <!-- navegação por abas (simulação) -->
+        <div class="tab-nav">
+            <button class="tab-btn active">Dashboard</button>
+            <button class="tab-btn">Clientes</button>
+            <button class="tab-btn">Empréstimos</button>
+            <button class="tab-btn">Relatórios</button>
+        </div>
+
+        <!-- CONTEÚDO DASHBOARD (principal) -->
+        <div class="tab-content">
+            <!-- empréstimos ativos recentes -->
+            <div class="section-title">
+                <span>📋 Empréstimos ativos</span>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+            <div class="scroll-list">
+                <div class="loan-item">
+                    <div class="loan-info">
+                        <span class="loan-name">Carlos Mendes</span>
+                        <span class="loan-detail">R$ 4.200,00 · 3/6 parcelas</span>
+                    </div>
+                    <span class="loan-status status-pendente">Pendente</span>
+                </div>
+                <div class="loan-item">
+                    <div class="loan-info">
+                        <span class="loan-name">Fabiana Rocha</span>
+                        <span class="loan-detail">R$ 2.800,00 · vence hoje</span>
+                    </div>
+                    <span class="loan-status status-atraso">Atraso 1d</span>
+                </div>
+                <div class="loan-item">
+                    <div class="loan-info">
+                        <span class="loan-name">João Pereira</span>
+                        <span class="loan-detail">R$ 6.500,00 · 5/8 parcelas</span>
+                    </div>
+                    <span class="loan-status status-pago">Em dia</span>
+                </div>
+            </div>
+
+            <!-- Simulador rápido -->
+            <div class="simulator-box">
+                <div class="flex-between"><span class="text-gold"><i class="fas fa-calculator"></i> Simulador</span> <span class="badge-sm">prévia</span></div>
+                <div class="sim-row"><span>Valor</span> <span>R$ 3.000,00</span></div>
+                <div class="sim-row"><span>Juros (2,5% a.m)</span> <span>R$ 450,00</span></div>
+                <div class="sim-row"><span>Prazo (6x)</span> <span>R$ 575,00 / mês</span></div>
+                <div class="sim-row"><span style="font-weight:700;">Total a receber</span> <span style="font-weight:700; color:#1e3a2f;">R$ 3.450,00</span></div>
+            </div>
+
+            <!-- botões de ação -->
+            <button class="btn-gold"><i class="fas fa-plus-circle"></i> NOVO EMPRÉSTIMO</button>
+            <button class="btn-outline-dark"><i class="fas fa-file-invoice"></i> COBRANÇAS DE HOJE (2)</button>
+
+            <!-- clientes recentes + botão whatsapp -->
+            <div class="section-title" style="margin-top: 12px;">
+                <span>👤 Clientes recentes</span>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+            <div class="client-item">
+                <div class="client-info">
+                    <span class="client-name">Ana Lúcia</span>
+                    <span class="client-detail"><i class="fab fa-whatsapp" style="color:#25d366;"></i> (11) 98765-4321</span>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <span class="badge-sm">R$ 1.200</span>
+                    <i class="fab fa-whatsapp" style="color:#25d366; font-size:18px;"></i>
+                </div>
+            </div>
+            <div class="client-item">
+                <div class="client-info">
+                    <span class="client-name">Marcos Silva</span>
+                    <span class="client-detail"><i class="fab fa-whatsapp" style="color:#25d366;"></i> (11) 91234-5678</span>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <span class="badge-sm">R$ 3.400</span>
+                    <i class="fab fa-whatsapp" style="color:#25d366; font-size:18px;"></i>
+                </div>
+            </div>
+
+            <!-- indicador de metas e lucro -->
+            <div style="background: #eef4e9; border-radius: 20px; padding: 12px; margin: 14px 0 6px;">
+                <div class="flex-between"><span><i class="fas fa-trophy" style="color:#d4af37;"></i> Meta de lucro mensal</span> <span>R$ 4.200 / R$ 5.000</span></div>
+                <div style="height: 6px; background: #d0dce6; border-radius: 30px; margin-top: 6px;"><div style="width:84%; height:6px; background: #d4af37; border-radius: 30px;"></div></div>
+                <div class="flex-between mt-1"><span>Lucro líquido (mês)</span> <span style="font-weight:700;">R$ 4.360</span></div>
+                <div class="flex-between"><span>Cliente top</span> <span>Fabiana Rocha <i class="fas fa-arrow-up" style="color:#1e7a4a;"></i></span></div>
+            </div>
+        </div>
+
+        <!-- rodapé de navegação (estilo app) -->
+        <div class="footer-tab">
+            <div class="footer-item"><i class="fas fa-home active-icon"></i><span>Início</span></div>
+            <div class="footer-item"><i class="fas fa-users"></i><span>Clientes</span></div>
+            <div class="footer-item"><i class="fas fa-hand-holding-usd"></i><span>Emprést.</span></div>
+            <div class="footer-item"><i class="fas fa-chart-pie"></i><span>Relatórios</span></div>
+            <div class="footer-item"><i class="fas fa-cog"></i><span>Config</span></div>
+        </div>
+
+        <!-- pequeno rodapé de segurança/offline -->
+        <div style="display: flex; justify-content: space-between; font-size: 10px; color: #6a7f8f; padding: 8px 4px 0; border-top: 1px solid #eef2f8; margin-top: 6px;">
+            <span><i class="fas fa-lock"></i> Criptografia ativa</span>
+            <span><i class="fas fa-cloud-upload-alt"></i> Backup automático</span>
+            <span><i class="fas fa-fingerprint"></i> Biometria</span>
+        </div>
+    </div>
+</body>
+</html>
